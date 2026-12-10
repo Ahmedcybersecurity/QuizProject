@@ -1,5 +1,4 @@
-# QuizProject
-Quiz Question Bank and Attempt Scoring (Python OOP project)
+
 # QuizProject
 
 Quiz Question Bank and Attempt Scoring, a Python OOP project.

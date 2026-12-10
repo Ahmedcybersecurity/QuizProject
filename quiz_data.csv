@@ -1,0 +1,5 @@
+type,text,category,marks,options,correct
+MCQ,What does __init__ do?,Classes,1,Deletes|Initializes|Copies|Closes,2
+MCQ,Which module provides abc?,Abstraction,1,math|abc|os|random,2
+TF,Python supports multiple inheritance,Inheritance,1,,True
+TF,Python overloads methods by name,Polymorphism,1,,False

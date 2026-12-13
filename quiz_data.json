@@ -1,0 +1,34 @@
+[
+  {
+    "type": "MCQ",
+    "text": "What does __init__ do?",
+    "category": "Classes",
+    "marks": 1,
+    "options": "Deletes|Initializes|Copies|Closes",
+    "correct": 2
+  },
+  {
+    "type": "MCQ",
+    "text": "Which module provides abc?",
+    "category": "Abstraction",
+    "marks": 1,
+    "options": "math|abc|os|random",
+    "correct": 2
+  },
+  {
+    "type": "TF",
+    "text": "Python supports multiple inheritance",
+    "category": "Inheritance",
+    "marks": 1,
+    "options": "",
+    "correct": true
+  },
+  {
+    "type": "TF",
+    "text": "Python overloads methods by name",
+    "category": "Polymorphism",
+    "marks": 1,
+    "options": "",
+    "correct": false
+  }
+]

@@ -1,6 +1,7 @@
 """Quiz Question Bank and Attempt Scoring | run: python quiz_app.py | Rule: wrong = -0.25 marks, pass = 50%.
 Classes: Question(ABC) <- MCQQuestion, TrueFalseQuestion (+ReportMixin mixin); QuestionBank; Result; QuizApp(tk.Tk)"""
 import csv
+import json
 import tkinter as tk
 from abc import ABC, abstractmethod
 from functools import wraps
@@ -10,6 +11,7 @@ PASS_MARK, NEG, calls = 50, 0.25, 0                         # variables (calls =
 GRADES = (("A", 80), ("B", 65), ("C", 50))                  # tuple of (grade, minimum %)
 TRUE_WORDS, FALSE_WORDS = {"true", "t", "yes", "y"}, {"false", "f", "no", "n"}   # sets
 FILE, HEADER = "quiz_data.csv", ["type", "text", "category", "marks", "options", "correct"]
+JSON_FILE = "quiz_data.json"
 FIELDS = [("Question text", "text"), ("Category", "cat"), ("Options a|b|c (blank = True/False)", "opt"),
           ("Correct (number or True/False)", "cor"), ("Marks", "marks"), ("Student name", "name"),
           ("Answers (comma separated)", "ans")]
@@ -102,6 +104,14 @@ class QuestionBank:
     def load(self):
         with open(FILE, newline="", encoding="utf-8") as f:         # file read
             self.items = [build(r) for r in csv.DictReader(f)]
+    @logged
+    def save_json(self, path=JSON_FILE):
+        with open(path, "w", encoding="utf-8") as f:                # JSON write
+            json.dump([dict(zip(HEADER, q.row())) for q in self.items], f, indent=2)
+    @logged
+    def load_json(self, path=JSON_FILE):
+        with open(path, encoding="utf-8") as f:                     # JSON read
+            self.items = [build(r) for r in json.load(f)]
 
 class Result:
     def __init__(self, name, score, total): self.name, self.score, self.total = name, score, total
@@ -131,16 +141,17 @@ class QuizApp(tk.Tk):                                       # GUI: labels, entri
             self.e[key].grid(row=r, column=1, pady=2)
         self.e["marks"].insert(0, "1")
         acts = [("Add question", self.add), ("Show questions", lambda: self.write(self.listing())),
-                ("Take quiz", self.quiz), ("Leaderboard", self.board), ("Save", self.save), ("Load", self.load)]
+                ("Take quiz", self.quiz), ("Leaderboard", self.board), ("Save", self.save), ("Load", self.load),
+                ("Save JSON", self.save_json), ("Load JSON", self.load_json)]
         for i, (text, act) in enumerate(acts):
             tk.Button(self, text=text, width=18, command=lambda a=act: self.safe(a)).grid(
                 row=len(FIELDS) + i // 3, column=i % 3, pady=4)
         self.out = tk.Text(self, height=12, width=90)
-        self.out.grid(row=len(FIELDS) + 2, column=0, columnspan=2)
+        self.out.grid(row=len(FIELDS) + 3, column=0, columnspan=2)
         self.safe(self.load)
     def safe(self, action):                                 # exception handling for buttons
         try: action()
-        except (InvalidInput, OSError, KeyError) as err: messagebox.showerror("Problem", str(err))
+        except (InvalidInput, OSError, KeyError, ValueError) as err: messagebox.showerror("Problem", str(err))
     def write(self, text): self.out.delete("1.0", tk.END); self.out.insert(tk.END, text)
     def listing(self):
         return "\n".join(f"Q{i}. {q.report_line()}" for i, q in enumerate(self.bank.find(), 1)) or "No questions yet."
@@ -161,6 +172,12 @@ class QuizApp(tk.Tk):                                       # GUI: labels, entri
     def save(self):
         self.bank.save()
         self.write(f"Saved {len(self.bank)} questions to {FILE}")
+    def save_json(self):
+        self.bank.save_json()
+        self.write(f"Saved {len(self.bank)} questions to {JSON_FILE} (JSON)")
+    def load_json(self):
+        self.bank.load_json()
+        self.write(f"Loaded {len(self.bank)} questions from {JSON_FILE} (JSON)")
     def load(self):
         try:
             self.bank.load()
